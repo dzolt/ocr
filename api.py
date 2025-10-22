@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 
 from fastapi import FastAPI, File, UploadFile, HTTPException, Form
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import httpx
 from pydantic import BaseModel, HttpUrl
@@ -21,7 +22,10 @@ from models import Transaction
 
 # Initialize OCR engine (loads model once at startup)
 engine = None
-
+origins = [
+    "http://localhost",
+    "http://localhost:5173",
+]
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -44,6 +48,13 @@ app = FastAPI(
     description="Extract transaction data from wallet statement images",
     version="1.0.0",
     lifespan=lifespan
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
